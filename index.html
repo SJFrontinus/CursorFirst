@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First N Primes</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #05051a;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #e0e8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    canvas#stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(8, 12, 40, 0.88);
+      border: 1px solid rgba(100, 140, 255, 0.2);
+      border-radius: 1.25rem;
+      padding: 2.5rem 2rem;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 8px 48px rgba(0, 20, 100, 0.55);
+      text-align: center;
+    }
+
+    .earth-wrap {
+      margin: 0 auto 0.6rem;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(80, 160, 255, 0.5), 0 0 60px rgba(60, 100, 220, 0.25);
+    }
+
+    .earth-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .credit {
+      font-size: 0.7rem;
+      color: #6677aa;
+      margin-bottom: 1.6rem;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #7eb8ff 0%, #c4b0ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(100, 140, 255, 0.28);
+      border-radius: 0.65rem;
+      padding: 0.72rem 1rem;
+      color: #e0e8ff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]:focus {
+      border-color: #7eb8ff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0.35; }
+
+    button.compute {
+      background: linear-gradient(135deg, #3a7bd5, #7c4dff);
+      border: none;
+      border-radius: 0.65rem;
+      padding: 0.72rem 1.4rem;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button.compute:hover { opacity: 0.88; }
+    button.compute:active { transform: scale(0.97); }
+
+    #error {
+      min-height: 1.3em;
+      font-size: 0.88rem;
+      color: #ff8880;
+      margin-bottom: 0.2rem;
+      text-align: left;
+    }
+
+    #result {
+      margin-top: 1.4rem;
+      text-align: left;
+    }
+
+    #summary {
+      font-size: 0.9rem;
+      color: #90a8d8;
+      margin-bottom: 0.65rem;
+      text-align: center;
+    }
+
+    #primes-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(100, 140, 255, 0.15);
+      border-radius: 0.65rem;
+      padding: 0.9rem 1rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.88rem;
+      line-height: 1.85;
+      color: #b8ceff;
+      word-break: break-word;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    #primes-box::-webkit-scrollbar { width: 6px; }
+    #primes-box::-webkit-scrollbar-thumb { background: rgba(100,140,255,0.3); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="card">
+  <div class="earth-wrap">
+    <img
+      src="data:image/jpeg;base64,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"
+      alt="Earth seen from space — NASA Blue Marble Next Generation composite image showing oceans, continents, and clouds"
+    >
+  </div>
+  <p class="credit">Image: NASA &mdash; Blue Marble: Next Generation (Visible Earth)</p>
+
+  <h1>First N Primes</h1>
+
+  <form id="form" novalidate>
+    <div class="input-row">
+      <input type="number" id="n" min="1" max="10000"
+             placeholder="Enter N  (1 – 10,000)" autocomplete="off">
+      <button type="submit" class="compute">Compute</button>
+    </div>
+  </form>
+  <div id="error"></div>
+
+  <div id="result" hidden>
+    <p id="summary"></p>
+    <div id="primes-box"></div>
+  </div>
+</div>
+
+<script>
+// Animated starfield
+(function () {
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const count = Math.floor((canvas.width * canvas.height) / 3800);
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.1 + 0.15,
+      a: Math.random(),
+      da: (Math.random() - 0.5) * 0.004
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      s.a += s.da;
+      if (s.a < 0.08 || s.a > 0.95) s.da *= -1;
+      ctx.globalAlpha = Math.max(0.08, Math.min(0.95, s.a));
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+
+// Sieve of Eratosthenes — returns exactly the first n primes
+function firstNPrimes(n) {
+  if (n === 0) return [];
+  // Upper bound: for n >= 6, p_n < n*(ln n + ln ln n + 1)  (Robin, 1983)
+  let limit = n < 6 ? 15 : Math.ceil(n * (Math.log(n) + Math.log(Math.log(n)) + 1));
+  const sieve = new Uint8Array(limit + 1);
+  for (let i = 2; i * i <= limit; i++) {
+    if (!sieve[i]) for (let j = i * i; j <= limit; j += i) sieve[j] = 1;
+  }
+  const primes = [];
+  for (let i = 2; primes.length < n; i++) {
+    if (!sieve[i]) primes.push(i);
+  }
+  return primes;
+}
+
+const MAX_N   = 10_000;
+const form    = document.getElementById('form');
+const input   = document.getElementById('n');
+const errorEl = document.getElementById('error');
+const result  = document.getElementById('result');
+const summary = document.getElementById('summary');
+const box     = document.getElementById('primes-box');
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  errorEl.textContent = '';
+
+  const raw = input.value.trim();
+  if (!raw) { errorEl.textContent = 'Please enter a value.'; return; }
+
+  const n = Number(raw);
+  if (!Number.isInteger(n) || raw.includes('.')) {
+    errorEl.textContent = 'N must be a whole number.'; return;
+  }
+  if (n < 1) { errorEl.textContent = 'N must be at least 1.'; return; }
+  if (n > MAX_N) {
+    errorEl.textContent = `N is capped at ${MAX_N.toLocaleString()} to keep things snappy.`; return;
+  }
+
+  const primes = firstNPrimes(n);
+  summary.textContent = `The first ${n.toLocaleString()} prime${n === 1 ? '' : 's'}:`;
+  box.textContent = primes.join(', ');
+  result.hidden = false;
+  box.scrollTop = 0;
+});
+
+input.focus();
+</script>
+</body>
+</html>
